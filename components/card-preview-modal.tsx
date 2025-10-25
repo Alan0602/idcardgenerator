@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef } from "react"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { X, Download } from "lucide-react"
 import html2canvas from "html2canvas"
@@ -26,15 +27,34 @@ export function CardPreviewModal({ data, onClose }: CardPreviewModalProps) {
     if (!cardRef.current) return
 
     try {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready
+      }
+
       const canvas = await html2canvas(cardRef.current, {
-        scale: 2,
+        scale: 3,
+        useCORS: true,
+        imageTimeout: 0,
         backgroundColor: "#ffffff",
+        onclone: (doc) => {
+          const el = doc.getElementById("card-capture") as HTMLElement | null
+          if (el) {
+            el.style.boxShadow = "none"
+            el.style.filter = "none"
+            el.style.backgroundColor = "#ffffff"
+
+            const img = el.querySelector("img") as HTMLElement | null
+            if (img) {
+              img.style.borderColor = "rgba(0,0,0,0.2)"
+            }
+          }
+        },
       })
 
       const pdf = new jsPDF({
         orientation: "landscape",
         unit: "mm",
-        format: [85.6, 53.98], // CR80 card size
+        format: [85.6, 53.98],
       })
 
       const imgData = canvas.toDataURL("image/png")
@@ -59,8 +79,9 @@ export function CardPreviewModal({ data, onClose }: CardPreviewModalProps) {
         {/* Card Preview */}
         <div className="flex justify-center px-6 py-8">
           <div
+            id="card-capture"
             ref={cardRef}
-            className="relative h-64 w-96 rounded-xl bg-gradient-to-br from-primary to-primary/80 p-6 text-primary-foreground shadow-xl"
+            className="relative h-64 w-96 rounded-xl bg-white p-6 text-black shadow-xl overflow-hidden border border-black"
             style={{
               aspectRatio: "85.6 / 53.98",
             }}
@@ -69,10 +90,12 @@ export function CardPreviewModal({ data, onClose }: CardPreviewModalProps) {
             <div className="flex h-full flex-col justify-between">
               {/* Top Section - Photo and Name */}
               <div className="flex gap-4">
-                <img
+                <Image
                   src={data.photo || "/placeholder.svg"}
                   alt={data.name}
-                  className="h-24 w-24 rounded-lg object-cover border-2 border-primary-foreground/20"
+                  width={96}
+                  height={96}
+                  className="h-24 w-24 rounded-lg object-cover border-2 border-black/20"
                 />
                 <div className="flex flex-col justify-center">
                   <p className="text-xs font-semibold opacity-75">EMPLOYEE ID</p>
@@ -95,27 +118,26 @@ export function CardPreviewModal({ data, onClose }: CardPreviewModalProps) {
               {/* Bottom Section - Barcode/QR */}
               <div className="flex items-end justify-between">
                 <div className="text-xs opacity-75">Valid ID</div>
-                <div className="h-12 w-12 rounded bg-white/20 flex items-center justify-center">
-                  <svg className="h-10 w-10 text-primary-foreground" viewBox="0 0 24 24" fill="currentColor">
-                    <rect x="2" y="2" width="3" height="3" />
-                    <rect x="6" y="2" width="3" height="3" />
-                    <rect x="10" y="2" width="3" height="3" />
-                    <rect x="14" y="2" width="3" height="3" />
-                    <rect x="18" y="2" width="3" height="3" />
-                    <rect x="2" y="6" width="3" height="3" />
-                    <rect x="18" y="6" width="3" height="3" />
-                    <rect x="2" y="10" width="3" height="3" />
-                    <rect x="6" y="10" width="3" height="3" />
-                    <rect x="10" y="10" width="3" height="3" />
-                    <rect x="14" y="10" width="3" height="3" />
-                    <rect x="18" y="10" width="3" height="3" />
-                    <rect x="2" y="14" width="3" height="3" />
-                    <rect x="18" y="14" width="3" height="3" />
-                    <rect x="2" y="18" width="3" height="3" />
-                    <rect x="6" y="18" width="3" height="3" />
-                    <rect x="10" y="18" width="3" height="3" />
-                    <rect x="14" y="18" width="3" height="3" />
-                    <rect x="18" y="18" width="3" height="3" />
+                <div className="h-12 w-24 rounded bg-white flex items-center justify-center">
+                  <svg className="h-10 w-20 text-black" viewBox="0 0 100 40" fill="currentColor">
+                    <rect x="0" y="0" width="4" height="40" />
+                    <rect x="6" y="0" width="2" height="40" />
+                    <rect x="10" y="0" width="6" height="40" />
+                    <rect x="18" y="0" width="2" height="40" />
+                    <rect x="22" y="0" width="4" height="40" />
+                    <rect x="28" y="0" width="2" height="40" />
+                    <rect x="32" y="0" width="6" height="40" />
+                    <rect x="40" y="0" width="2" height="40" />
+                    <rect x="44" y="0" width="4" height="40" />
+                    <rect x="50" y="0" width="2" height="40" />
+                    <rect x="54" y="0" width="6" height="40" />
+                    <rect x="62" y="0" width="2" height="40" />
+                    <rect x="66" y="0" width="4" height="40" />
+                    <rect x="72" y="0" width="2" height="40" />
+                    <rect x="76" y="0" width="6" height="40" />
+                    <rect x="84" y="0" width="2" height="40" />
+                    <rect x="88" y="0" width="4" height="40" />
+                    <rect x="94" y="0" width="2" height="40" />
                   </svg>
                 </div>
               </div>

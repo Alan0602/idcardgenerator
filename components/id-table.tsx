@@ -1,5 +1,6 @@
 "use client"
 import { Download } from "lucide-react"
+import Image from "next/image"
 
 interface PendingID {
   id: string
@@ -36,9 +37,11 @@ export function IDTable({ data, onGenerate }: IDTableProps) {
               }`}
             >
               <td className="px-6 py-4">
-                <img
+                <Image
                   src={item.photo || "/placeholder.svg"}
                   alt={item.name}
+                  width={48}
+                  height={48}
                   className="h-12 w-12 rounded-lg object-cover"
                 />
               </td>
